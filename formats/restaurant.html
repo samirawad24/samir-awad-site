@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Restaurant Format — Demo by Samir Awad</title>
+<meta name="description" content="Example restaurant website format by Samir Awad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf5ec;--green:#1f4d3a;--green-d:#143427;--terra:#c4572e;--ink:#241f1a;--mut:#6f6558;--line:#e8dfd0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,sans-serif;background:var(--cream);color:var(--ink);line-height:1.65}
+h1,h2,h3,.serif{font-family:Fraunces,serif}
+.demo-strip{background:#141210;color:#b8ada0;font-size:.8rem;padding:.5rem 1rem;text-align:center}
+.demo-strip a{color:#e9a273;text-decoration:none;font-weight:600}
+.wrap{width:min(1020px,100% - 2rem);margin-inline:auto}
+nav{position:sticky;top:0;z-index:50;background:rgba(250,245,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0}
+.logo{font-family:Fraunces,serif;font-weight:700;font-size:1.35rem;color:var(--green);text-decoration:none}
+.nav-r{display:flex;gap:1.4rem;align-items:center;font-size:.92rem}
+.nav-r a{color:var(--ink);text-decoration:none;font-weight:500}
+.btn{display:inline-block;background:var(--terra);color:#fff;font-weight:600;padding:.75rem 1.5rem;border-radius:999px;text-decoration:none;transition:transform .2s,box-shadow .2s;border:0;cursor:pointer;font-size:.95rem}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(196,87,46,.35)}
+.btn.line{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.hero{text-align:center;padding:4.5rem 0 3rem}
+.hero .tag{color:var(--terra);letter-spacing:.25em;text-transform:uppercase;font-size:.78rem;font-weight:600}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);margin:.6rem 0 1rem;color:var(--green);line-height:1.08}
+.hero p{color:var(--mut);max-width:46ch;margin:0 auto 1.6rem;font-size:1.05rem}
+.hero .hours{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.45rem 1.2rem;font-size:.85rem;margin-bottom:1.6rem}
+.cta-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;padding:2.5rem 0}
+.gallery div{aspect-ratio:1;border-radius:14px;display:flex;align-items:end;padding:.8rem;color:#fff;font-size:.75rem;letter-spacing:.05em}
+.g1{background:linear-gradient(135deg,#c4572e,#8f3418)}.g2{background:linear-gradient(135deg,#1f4d3a,#0e2b1f)}
+.g3{background:linear-gradient(135deg,#d99a3f,#a86a1c)}.g4{background:linear-gradient(135deg,#5c3b2e,#33201a)}
+section{padding:3.5rem 0}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);color:var(--green);margin:0 0 .4rem}
+.sub{color:var(--mut);margin:0 0 2rem}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2rem}
+.menu-col h3{color:var(--terra);font-size:1.15rem;border-bottom:2px solid var(--line);padding-bottom:.5rem}
+.dish{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px dashed var(--line)}
+.dish b{font-weight:600;font-size:.96rem}.dish small{display:block;color:var(--mut);font-weight:400;margin-top:.15rem}
+.dish span{font-family:Fraunces,serif;font-weight:600;color:var(--green);white-space:nowrap}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:2rem}
+.info-card h3{margin-top:0;color:var(--green)}
+.info-card table{width:100%;font-size:.92rem;border-collapse:collapse}
+.info-card td{padding:.35rem 0;color:var(--mut)}.info-card td:last-child{text-align:right;color:var(--ink);font-weight:500}
+.map{aspect-ratio:4/3;border-radius:18px;background:linear-gradient(135deg,#dfe8db,#c3d4c0);display:flex;align-items:center;justify-content:center;color:var(--green);font-weight:600}
+.band{background:var(--green);border-radius:20px;color:#fff;text-align:center;padding:3rem 1.5rem}
+.band h2{color:#fff}.band p{color:#cfe0d5;margin-bottom:1.5rem}
+footer{text-align:center;padding:2.2rem 0;color:var(--mut);font-size:.85rem}
+footer a{color:var(--terra)}
+@media(max-width:820px){.menu-grid{grid-template-columns:1fr}.split{grid-template-columns:1fr}.gallery{grid-template-columns:repeat(2,1fr)}.nav-r a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<div class="demo-strip">Format demo — fictional business, built by <a href="../index.html">Samir Awad</a> · <a href="../index.html#contact">Get this format for your business</a></div>
+<nav><div class="wrap"><a class="logo" href="#">Casa Verde</a><div class="nav-r"><a href="#menu">Menu</a><a href="#visit">Hours &amp; Location</a><a class="btn" href="#reserve">Reserve a Table</a></div></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="tag">Latin Kitchen · Orlando</div>
+  <h1>Food that tastes like someone's home.</h1>
+  <p>Family recipes, fresh ingredients, and a table that's always ready for you. Lunch and dinner, Tuesday through Sunday.</p>
+  <div class="hours">Open today · 11:30am – 10:00pm</div>
+  <div class="cta-row"><a class="btn" href="#reserve">Reserve a Table</a><a class="btn line" href="#menu">View the Menu</a></div>
+</div></header>
+
+<div class="wrap gallery" aria-label="Food photo placeholders">
+  <div class="g1">Signature dish photo</div><div class="g2">Dining room photo</div><div class="g3">Dessert photo</div><div class="g4">Kitchen photo</div>
+</div>
+
+<section id="menu"><div class="wrap">
+  <h2>The menu</h2><p class="sub">Structured on the page — not a PDF — so Google and your customers can actually read it.</p>
+  <div class="menu-grid">
+    <div class="menu-col"><h3>Starters</h3>
+      <div class="dish"><div><b>Tostones Verdes</b><small>Crispy plantains, garlic mojo</small></div><span>$9</span></div>
+      <div class="dish"><div><b>Ceviche de la Casa</b><small>Fresh catch, lime, sweet potato</small></div><span>$14</span></div>
+      <div class="dish"><div><b>Empanadas (3)</b><small>Beef, chicken, or spinach</small></div><span>$11</span></div>
+    </div>
+    <div class="menu-col"><h3>Mains</h3>
+      <div class="dish"><div><b>Pollo a la Brasa</b><small>Half chicken, aji verde, fries</small></div><span>$19</span></div>
+      <div class="dish"><div><b>Lomo Saltado</b><small>Wok-fired beef, tomatoes, rice</small></div><span>$23</span></div>
+      <div class="dish"><div><b>Verde Bowl</b><small>Seasonal vegetables, quinoa, herbs</small></div><span>$16</span></div>
+    </div>
+    <div class="menu-col"><h3>Desserts &amp; Drinks</h3>
+      <div class="dish"><div><b>Tres Leches</b><small>House classic</small></div><span>$8</span></div>
+      <div class="dish"><div><b>Alfajores (2)</b><small>Dulce de leche cookies</small></div><span>$6</span></div>
+      <div class="dish"><div><b>Chicha Morada</b><small>House-made, no refills needed</small></div><span>$5</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="visit" style="padding-top:0"><div class="wrap split">
+  <div class="info-card">
+    <h3>Hours &amp; location</h3>
+    <table>
+      <tr><td>Tue – Thu</td><td>11:30am – 9pm</td></tr>
+      <tr><td>Fri – Sat</td><td>11:30am – 10pm</td></tr>
+      <tr><td>Sunday</td><td>11am – 8pm</td></tr>
+      <tr><td>Monday</td><td>Closed</td></tr>
+    </table>
+    <p style="margin:1rem 0 .2rem;font-weight:600">123 Demo Ave, Orlando, FL</p>
+    <p style="margin:0;color:var(--mut);font-size:.9rem">(407) 555-0182 · Street parking + lot behind the building</p>
+  </div>
+  <div class="map">Embedded map goes here</div>
+</div></section>
+
+<section id="reserve" style="padding-top:0"><div class="wrap">
+  <div class="band"><h2>Your table's waiting.</h2><p>Reservations connect to OpenTable, Resy, or a simple built-in form — whatever fits the restaurant.</p><a class="btn" href="#" onclick="event.preventDefault();this.textContent='Demo — booking widget goes here'">Reserve a Table</a></div>
+</div></section>
+
+<footer class="wrap">Casa Verde is a fictional demo restaurant. Website format by <a href="../index.html">Samir Awad</a>.</footer>
+</body>
+</html>
