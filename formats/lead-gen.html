@@ -32,6 +32,7 @@
  mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>') center/14px no-repeat;background-color:var(--green)}
 .proof{display:flex;gap:1.5rem;flex-wrap:wrap;color:var(--mut);font-size:.85rem}
 .proof b{color:var(--ink)}
+.band-photo{width:100%;aspect-ratio:21/8;object-fit:cover;border-radius:16px;display:block}
 .form-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.8rem;box-shadow:0 24px 60px rgba(16,24,40,.1);position:sticky;top:1rem}
 .form-card h2{margin:0 0 .3rem;font-size:1.3rem}
 .form-card>p{color:var(--mut);font-size:.9rem;margin:0 0 1.2rem}
@@ -89,7 +90,10 @@ footer a{color:var(--orange)}
   </div>
 </div></header>
 
-<section style="padding-top:1.5rem"><div class="wrap">
+<section style="padding-top:1.5rem"><div class="wrap" style="padding-bottom:2.5rem">
+  <img class="band-photo" src="img/solar.jpg" alt="Rows of solar panels under a blue sky" loading="lazy">
+</div>
+<div class="wrap">
   <h2 class="sec">How it works</h2><p class="sub">Three steps, zero pressure.</p>
   <div class="steps">
     <div class="step"><b>1</b><h3>Tell us the basics</h3><p>Your ZIP and monthly bill — that's all we need to start.</p></div>

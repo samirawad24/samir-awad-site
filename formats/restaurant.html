@@ -31,9 +31,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:
 .hero .hours{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.45rem 1.2rem;font-size:.85rem;margin-bottom:1.6rem}
 .cta-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
 .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;padding:2.5rem 0}
-.gallery div{aspect-ratio:1;border-radius:14px;display:flex;align-items:end;padding:.8rem;color:#fff;font-size:.75rem;letter-spacing:.05em}
-.g1{background:linear-gradient(135deg,#c4572e,#8f3418)}.g2{background:linear-gradient(135deg,#1f4d3a,#0e2b1f)}
-.g3{background:linear-gradient(135deg,#d99a3f,#a86a1c)}.g4{background:linear-gradient(135deg,#5c3b2e,#33201a)}
+.gallery img{aspect-ratio:1;width:100%;object-fit:cover;border-radius:14px;display:block;transition:transform .25s}
+.gallery img:hover{transform:scale(1.02)}
 section{padding:3.5rem 0}
 h2{font-size:clamp(1.7rem,3.4vw,2.4rem);color:var(--green);margin:0 0 .4rem}
 .sub{color:var(--mut);margin:0 0 2rem}
@@ -67,8 +66,11 @@ footer a{color:var(--terra)}
   <div class="cta-row"><a class="btn" href="#reserve">Reserve a Table</a><a class="btn line" href="#menu">View the Menu</a></div>
 </div></header>
 
-<div class="wrap gallery" aria-label="Food photo placeholders">
-  <div class="g1">Signature dish photo</div><div class="g2">Dining room photo</div><div class="g3">Dessert photo</div><div class="g4">Kitchen photo</div>
+<div class="wrap gallery" aria-label="Restaurant photos">
+  <img src="img/dish.jpg" alt="Signature bowl with fresh vegetables" loading="lazy">
+  <img src="img/dining.jpg" alt="Warm dining room with set tables" loading="lazy">
+  <img src="img/dessert.jpg" alt="Chocolate dessert in a glass" loading="lazy">
+  <img src="img/kitchen.jpg" alt="Cooks preparing food in the kitchen" loading="lazy">
 </div>
 
 <section id="menu"><div class="wrap">
