@@ -256,6 +256,9 @@ p { margin: 0 0 1.1rem; }
 
 .hero-bg { position: absolute; inset: 0; pointer-events: none; }
 
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-bg.three-active .orb { display: none; }
+
 .orb {
   position: absolute;
   border-radius: 50%;
