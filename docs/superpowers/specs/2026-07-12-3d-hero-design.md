@@ -65,6 +65,19 @@ Samir reviewed the built version and rejected the crystals ("too corny"). Approv
 - Remaining particles fade to ambient dust as before. Cursor tilt on the scene stays; crystal hover reactions are gone (nothing left to hover).
 - Comet landing must track the button's actual on-screen position (computed from its DOM rect, re-derived on resize), not hardcoded coordinates.
 
+## Revision 2 — 2026-07-12 (concept replaced)
+
+Samir rejected the particle concept entirely. New approved hero: **the Dream Loop** — an animated
+browser mockup beside the headline that sells the outcome: a Google search types itself, the
+client's business appears as the #1 result (badge, stars), a cursor clicks it, the client's
+mini-site loads with lead notifications, then a montage shows the wider ecosystem (Google Business
+Profile, Meta ad, social grid, store order). Rotates through three client types (plumber,
+restaurant, car wash) matching the format demos. Pure HTML/CSS/JS (`heroloop.js`), no libraries;
+pauses off-screen/hidden-tab; reduced-motion shows a static "#1 on Google" frame. `hero3d.js` and
+Three.js removed; CSS orbs restored as the hero background. Services section rewritten to six
+offerings: Google Business Profile, Websites + SEO, Online Stores & Marketplaces, Systems &
+Processes, Content & Meta Ads, Social Media Growth.
+
 ## Out of Scope (YAGNI)
 
 - Scroll parallax of the 3D into other sections (declined).

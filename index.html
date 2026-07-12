@@ -49,27 +49,72 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="top">
       <div class="hero-bg" aria-hidden="true">
-        <canvas class="hero-canvas" id="heroCanvas"></canvas>
         <div class="orb orb-1" data-depth="0.04"></div>
         <div class="orb orb-2" data-depth="0.07"></div>
         <div class="orb orb-3" data-depth="0.05"></div>
         <div class="grid-overlay"></div>
       </div>
-      <div class="container hero-inner">
-        <p class="hero-kicker reveal">Web Designer &amp; Strategist — Orlando, FL</p>
-        <h1 class="hero-title">
-          <span class="line-mask"><span class="line">I build websites that help</span></span>
-          <span class="line-mask"><span class="line">businesses <em class="grad">grow online.</em></span></span>
-        </h1>
-        <p class="hero-sub reveal delay-2">
-          More visibility on Google. A brand that looks the way your business deserves.
-          Pages built to turn visitors into calls, bookings, and customers.
-        </p>
-        <div class="hero-ctas reveal delay-3">
-          <a href="#contact" class="btn btn-primary magnetic">Book a Free Strategy Call
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-          <a href="#formats" class="btn btn-ghost magnetic">View Examples</a>
+      <div class="container hero-inner has-loop">
+        <div class="hero-copy">
+          <p class="hero-kicker reveal">Web Designer &amp; Strategist — Orlando, FL</p>
+          <h1 class="hero-title">
+            <span class="line-mask"><span class="line">I build websites that help</span></span>
+            <span class="line-mask"><span class="line">businesses <em class="grad">grow online.</em></span></span>
+          </h1>
+          <p class="hero-sub reveal delay-2">
+            More visibility on Google. A brand that looks the way your business deserves.
+            Pages built to turn visitors into calls, bookings, and customers.
+          </p>
+          <div class="hero-ctas reveal delay-3">
+            <a href="#contact" class="btn btn-primary magnetic">Book a Free Strategy Call
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#formats" class="btn btn-ghost magnetic">View Examples</a>
+          </div>
+        </div>
+
+        <!-- The Dream Loop: search → #1 on Google → click → thriving business -->
+        <div class="dream-loop reveal delay-3" id="dreamLoop" aria-hidden="true">
+          <div class="dl-chrome">
+            <span class="dl-dot"></span><span class="dl-dot"></span><span class="dl-dot"></span>
+            <span class="dl-urlbar">google.com</span>
+          </div>
+          <div class="dl-body">
+            <div class="dl-scene dl-scene-search">
+              <div class="dl-glogo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
+              <div class="dl-searchbar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span class="dl-query" id="dlQuery"></span><span class="dl-caret"></span>
+              </div>
+            </div>
+            <div class="dl-scene dl-scene-results">
+              <div class="dl-minibar">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span id="dlQueryMini"></span>
+              </div>
+              <div class="dl-result dl-first" id="dlFirst">
+                <span class="dl-badge">#1 on Google</span>
+                <p class="dl-url" id="dlUrl"></p>
+                <h4 class="dl-rtitle" id="dlTitle"></h4>
+                <p class="dl-stars">★★★★★ <em id="dlRating"></em></p>
+              </div>
+              <div class="dl-result dl-ghost"><i style="width:82%"></i><i style="width:60%"></i></div>
+              <div class="dl-result dl-ghost"><i style="width:74%"></i><i style="width:52%"></i></div>
+            </div>
+            <div class="dl-scene dl-scene-site">
+              <div class="dl-site-top"><span class="dl-site-name" id="dlSiteName"></span><span class="dl-site-cta">Book Now</span></div>
+              <div class="dl-site-lines"><i style="width:88%"></i><i style="width:68%"></i><i style="width:45%"></i></div>
+              <div class="dl-notif" id="dlNotifA"></div>
+              <div class="dl-notif" id="dlNotifB"></div>
+            </div>
+            <div class="dl-scene dl-scene-montage">
+              <div class="dl-card"><b id="dlGbpName"></b><span class="dl-stars-sm">★ 4.9 · 212 reviews</span><span class="dl-tag">Google Business Profile</span></div>
+              <div class="dl-card"><span class="dl-adbar"></span><span class="dl-tag">Meta Ad · 12.4k reach</span></div>
+              <div class="dl-card"><span class="dl-ig"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="dl-tag">Social media</span></div>
+              <div class="dl-card"><b>🛒 New order — $86.00</b><span class="dl-tag">Online store</span></div>
+            </div>
+            <svg class="dl-cursor" id="dlCursor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16l4.5-4.2L12 21l2.6-1.1-2.5-6H17L5 3z" fill="#fff" stroke="#0a0e1a" stroke-width="1.2"/></svg>
+          </div>
         </div>
       </div>
       <div class="scroll-hint reveal delay-4" aria-hidden="true">
@@ -125,31 +170,45 @@
         <div class="services-grid">
           <article class="service-card reveal">
             <div class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
-            <h3>Website Design</h3>
-            <p>A clean, modern look built around your brand and your customer — not a template that looks like everyone else's.</p>
-          </article>
-          <article class="service-card reveal">
-            <div class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
-            </div>
-            <h3>Website Development</h3>
-            <p>Fast, mobile-first, and reliable. Pages that load quickly, work on every phone, and are easy to update as you grow.</p>
+            <h3>Google Business Profile</h3>
+            <p>Get on the map. I set up and optimize your Google Business Profile so you show up in local searches and on Maps — with reviews that build trust.</p>
           </article>
           <article class="service-card reveal">
             <div class="service-icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
             </div>
-            <h3>SEO &amp; Search Visibility</h3>
-            <p>Show up when people in your area search for what you do. Clean structure, the right keywords, and a strong Google presence.</p>
+            <h3>Websites + SEO</h3>
+            <p>A fast, beautiful website built to rank. Clean structure and local SEO so your business shows up on the first page when customers search for what you do.</p>
           </article>
           <article class="service-card reveal">
             <div class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-6 4 3 5-8"/></svg>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
             </div>
-            <h3>Conversion Strategy</h3>
-            <p>Traffic means nothing if nobody acts. I structure every page so visitors know exactly what to do next — call, book, or buy.</p>
+            <h3>Online Stores &amp; Marketplaces</h3>
+            <p>Sell online — your own store or a marketplace. Product pages, payments, and a checkout that makes buying easy from any phone.</p>
+          </article>
+          <article class="service-card reveal">
+            <div class="service-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M4.9 19.1l2.2-2.2M16.9 7.1l2.2-2.2"/></svg>
+            </div>
+            <h3>Systems &amp; Processes</h3>
+            <p>The behind-the-scenes that keeps you sane: booking systems, CRMs, and step-by-step procedures so your business runs without you chasing it.</p>
+          </article>
+          <article class="service-card reveal">
+            <div class="service-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            </div>
+            <h3>Content &amp; Meta Ads</h3>
+            <p>Content that sells and ads that reach. I create the posts and run Meta campaigns that put your business in front of the right people.</p>
+          </article>
+          <article class="service-card reveal">
+            <div class="service-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.51 4.04 3 5.5l7 7Z"/></svg>
+            </div>
+            <h3>Social Media Growth</h3>
+            <p>A social presence that looks professional and stays active — profiles set up right, a posting rhythm, and content people actually engage with.</p>
           </article>
         </div>
       </div>
@@ -453,6 +512,6 @@
   </footer>
 
   <script src="script.js"></script>
-  <script type="module" src="hero3d.js"></script>
+  <script src="heroloop.js" defer></script>
 </body>
 </html>
