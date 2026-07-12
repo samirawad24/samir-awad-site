@@ -10,9 +10,10 @@ const CONFIG = {
   holdDuration: 1.5,          // seconds to hold before exploding
   explodeDuration: 0.7,       // outward burst
   cometDuration: 3.4,         // loop around hero + dive to the CTA button
-  settleDuration: 1.0,        // converge on button, fade to dust
-  cometCount: 400,            // particles that regroup into the comet
-  cometLagMax: 0.12,          // tail length as curve-parameter lag
+  settleDuration: 1.0,        // converge on button, fade out
+  cometCount: 350,            // particles in the dedicated comet system
+  cometSize: 0.55,            // comet particles are larger than dust
+  cometLagMax: 0.06,          // tail length as curve-parameter lag (tight, bright streak)
   dustFactor: 0.3,            // color dim factor for ambient dust (additive = dimmer glow)
   colorA: new THREE.Color(0x5b7cff), // electric blue
   colorB: new THREE.Color(0x38e8c6), // mint
@@ -76,7 +77,6 @@ function easeInOutQuad(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2
 
 function createParticles() {
   const count = Math.round(CONFIG.particleCount * (isMobile ? CONFIG.mobileFactor : 1));
-  const cometCount = Math.min(Math.round(CONFIG.cometCount * (isMobile ? CONFIG.mobileFactor : 1)), count);
   const targets = sampleLetterPoints(count);
   const starts = new Float32Array(count * 3);
   const vels = new Float32Array(count * 3);
@@ -100,15 +100,6 @@ function createParticles() {
     baseColors.set([col.r, col.g, col.b], i * 3);
   }
 
-  // comet tail: per-particle lag along the flight curve + sideways jitter
-  const lags = new Float32Array(cometCount);
-  const jits = new Float32Array(cometCount * 3);
-  for (let i = 0; i < cometCount; i++) {
-    lags[i] = Math.pow(Math.random(), 1.6) * CONFIG.cometLagMax; // dense head, thin tail
-    const j = new THREE.Vector3().randomDirection().multiplyScalar(lags[i] * 22);
-    jits.set([j.x, j.y, j.z], i * 3);
-  }
-
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -118,7 +109,44 @@ function createParticles() {
   });
   particles = new THREE.Points(geo, particleMat);
   heroGroup.add(particles);
-  particleData = { starts, targets, vels, baseColors, lags, jits, count, cometCount };
+  particleData = { starts, targets, vels, baseColors, count };
+}
+
+// Dedicated comet system: fewer, larger, brighter particles. Hidden until COMET.
+let cometPts, cometMat, cometData;
+
+function createComet() {
+  const count = Math.round(CONFIG.cometCount * (isMobile ? CONFIG.mobileFactor : 1));
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const lags = new Float32Array(count);
+  const jits = new Float32Array(count * 3);
+  const white = new THREE.Color(0xf2fbff);
+  const col = new THREE.Color();
+
+  for (let i = 0; i < count; i++) {
+    lags[i] = Math.pow(Math.random(), 1.6) * CONFIG.cometLagMax; // dense head, thin tail
+    const j = new THREE.Vector3().randomDirection().multiplyScalar(0.2 + lags[i] * 25);
+    jits.set([j.x, j.y, j.z], i * 3);
+    // spawn where the SA exploded; the burst hides the handoff
+    positions.set([(Math.random() - 0.5) * 6, 2 + (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4], i * 3);
+    // white-hot head → mint → blue tail
+    const tailT = lags[i] / CONFIG.cometLagMax;
+    col.copy(white).lerp(tailT < 0.5 ? CONFIG.colorB : CONFIG.colorA, 0.25 + tailT * 0.75);
+    colors.set([col.r, col.g, col.b], i * 3);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  cometMat = new THREE.PointsMaterial({
+    size: CONFIG.cometSize, vertexColors: true, transparent: true,
+    opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+  });
+  cometPts = new THREE.Points(geo, cometMat);
+  cometPts.visible = false;
+  heroGroup.add(cometPts);
+  cometData = { lags, jits, count };
 }
 
 // progress 0→1: every particle eased from start → letter target,
@@ -136,32 +164,30 @@ function updateFormation(progress) {
   particles.geometry.attributes.position.needsUpdate = true;
 }
 
-// Outward burst after the hold. Dust particles dim as they scatter.
+// Outward burst after the hold. All letter particles become dimming dust.
 function updateExplode(progress, dt) {
   const pos = particles.geometry.attributes.position.array;
   const colAttr = particles.geometry.attributes.color.array;
-  const { vels, baseColors, count, cometCount } = particleData;
+  const { vels, baseColors, count } = particleData;
   const step = easeOutCubic(progress);
+  const f = THREE.MathUtils.lerp(1, CONFIG.dustFactor, step);
   for (let i = 0; i < count; i++) {
     pos[i * 3]     += vels[i * 3]     * dt * 3 * (1 - step * 0.6);
     pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 3 * (1 - step * 0.6);
     pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 3 * (1 - step * 0.6);
-    if (i >= cometCount) { // dust: dim toward ambient level
-      const f = THREE.MathUtils.lerp(1, CONFIG.dustFactor, step);
-      colAttr[i * 3]     = baseColors[i * 3] * f;
-      colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
-      colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
-    }
+    colAttr[i * 3]     = baseColors[i * 3] * f;
+    colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
+    colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
   }
   particles.geometry.attributes.position.needsUpdate = true;
   particles.geometry.attributes.color.needsUpdate = true;
 }
 
-// Ambient dust: slow perpetual drift (skips comet particles until they join).
-function updateDust(dt, t, from = 0) {
+// Ambient dust: slow perpetual drift.
+function updateDust(dt, t) {
   const pos = particles.geometry.attributes.position.array;
   const { vels, count } = particleData;
-  for (let i = from; i < count; i++) {
+  for (let i = 0; i < count; i++) {
     pos[i * 3]     += vels[i * 3]     * dt * 0.06;
     pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 0.06 + Math.sin(t * 0.5 + i) * dt * 0.05;
     pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 0.06;
@@ -208,10 +234,10 @@ const _pt = new THREE.Vector3();
 
 // uHead 0→1 along the curve; comet particles trail behind the head.
 function updateComet(uHead) {
-  const pos = particles.geometry.attributes.position.array;
-  const { lags, jits, cometCount } = particleData;
+  const pos = cometPts.geometry.attributes.position.array;
+  const { lags, jits, count } = cometData;
   const finalBlend = THREE.MathUtils.smoothstep(uHead, 0.85, 1); // tighten onto the button
-  for (let i = 0; i < cometCount; i++) {
+  for (let i = 0; i < count; i++) {
     const u = Math.max(uHead - lags[i] * (1 - finalBlend), 0);
     cometCurve.getPoint(u, _pt);
     const spread = 1 - finalBlend;
@@ -219,30 +245,25 @@ function updateComet(uHead) {
     const ty = _pt.y + jits[i * 3 + 1] * spread;
     const tz = _pt.z + jits[i * 3 + 2] * spread;
     // strong pull toward the moving target keeps the streak fluid
-    pos[i * 3]     += (tx - pos[i * 3]) * 0.22;
-    pos[i * 3 + 1] += (ty - pos[i * 3 + 1]) * 0.22;
-    pos[i * 3 + 2] += (tz - pos[i * 3 + 2]) * 0.22;
+    pos[i * 3]     += (tx - pos[i * 3]) * 0.28;
+    pos[i * 3 + 1] += (ty - pos[i * 3 + 1]) * 0.28;
+    pos[i * 3 + 2] += (tz - pos[i * 3 + 2]) * 0.28;
   }
-  particles.geometry.attributes.position.needsUpdate = true;
+  cometPts.geometry.attributes.position.needsUpdate = true;
 }
 
-// After touchdown: comet particles sink into the button point and dim to dust.
+// After touchdown: comet sinks into the button point and fades out.
 function updateSettle(progress) {
-  const pos = particles.geometry.attributes.position.array;
-  const colAttr = particles.geometry.attributes.color.array;
-  const { baseColors, cometCount } = particleData;
-  const step = easeOutCubic(progress);
-  const f = THREE.MathUtils.lerp(1, CONFIG.dustFactor * 0.5, step);
-  for (let i = 0; i < cometCount; i++) {
-    pos[i * 3]     += (landedLocal.x - pos[i * 3]) * 0.12;
-    pos[i * 3 + 1] += (landedLocal.y - pos[i * 3 + 1]) * 0.12;
-    pos[i * 3 + 2] += (landedLocal.z - pos[i * 3 + 2]) * 0.12;
-    colAttr[i * 3]     = baseColors[i * 3] * f;
-    colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
-    colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
+  const pos = cometPts.geometry.attributes.position.array;
+  const { count } = cometData;
+  for (let i = 0; i < count; i++) {
+    pos[i * 3]     += (landedLocal.x - pos[i * 3]) * 0.15;
+    pos[i * 3 + 1] += (landedLocal.y - pos[i * 3 + 1]) * 0.15;
+    pos[i * 3 + 2] += (landedLocal.z - pos[i * 3 + 2]) * 0.15;
   }
-  particles.geometry.attributes.position.needsUpdate = true;
-  particles.geometry.attributes.color.needsUpdate = true;
+  cometPts.geometry.attributes.position.needsUpdate = true;
+  cometMat.opacity = 1 - easeOutCubic(progress);
+  if (progress >= 1) cometPts.visible = false;
 }
 
 // ---- Interaction (scene tilt) ----
@@ -292,11 +313,11 @@ function tick(dt, t) {
   } else if (phase === 'EXPLODE') {
     const p = Math.min((t - phaseStart) / CONFIG.explodeDuration, 1);
     updateExplode(p, dt);
-    if (p >= 1) { buildCometCurve(); setPhase('COMET', t); }
+    if (p >= 1) { buildCometCurve(); cometPts.visible = true; setPhase('COMET', t); }
   } else if (phase === 'COMET') {
     const p = Math.min((t - phaseStart) / CONFIG.cometDuration, 1);
     updateComet(easeInOutQuad(p));
-    updateDust(dt, t, particleData.cometCount);
+    updateDust(dt, t);
     if (p >= 1) {
       if (ctaBtn && !glowFired) { ctaBtn.classList.add('comet-glow'); glowFired = true; }
       landedLocal = heroGroup.worldToLocal(buttonWorldPos()); // account for current tilt
@@ -305,7 +326,7 @@ function tick(dt, t) {
   } else if (phase === 'SETTLE') {
     const p = Math.min((t - phaseStart) / CONFIG.settleDuration, 1);
     updateSettle(p);
-    updateDust(dt, t, particleData.cometCount);
+    updateDust(dt, t);
     if (p >= 1) setPhase('AMBIENT', t);
   } else { // AMBIENT
     updateDust(dt, t);
@@ -339,6 +360,7 @@ async function init() {
   clock = new THREE.Clock();
   heroBg.classList.add('three-active');
   createParticles();
+  createComet();
 
   resize();
   window.addEventListener('resize', resize);
