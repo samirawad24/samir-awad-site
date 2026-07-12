@@ -244,6 +244,15 @@ async function init() {
   resize();
   window.addEventListener('resize', resize);
   renderer.setAnimationLoop(animate);
+
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      clock.getDelta(); // swallow the paused gap so animations don't jump
+      renderer.setAnimationLoop(animate);
+    } else {
+      renderer.setAnimationLoop(null);
+    }
+  }, { threshold: 0.02 }).observe(heroSection);
 }
 
 function resize() {
