@@ -106,6 +106,34 @@ function createParticles() {
   particleData = { starts, targets, vels, count };
 }
 
+// progress 0→1: particles leave letter targets along their velocities; fade to dust.
+function updateDisperse(progress, dt) {
+  const pos = particles.geometry.attributes.position.array;
+  const { vels, count } = particleData;
+  const step = easeOutCubic(progress);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3]     += vels[i * 3]     * dt * (1 - step * 0.5);
+    pos[i * 3 + 1] += vels[i * 3 + 1] * dt * (1 - step * 0.5);
+    pos[i * 3 + 2] += vels[i * 3 + 2] * dt * (1 - step * 0.5);
+  }
+  particles.geometry.attributes.position.needsUpdate = true;
+  particleMat.opacity = THREE.MathUtils.lerp(0.95, CONFIG.dustOpacity, step);
+  const grow = easeOutCubic(progress);
+  for (const c of crystals) c.userData.grow = grow;
+}
+
+// Ambient dust: slow perpetual drift.
+function updateDust(dt, t) {
+  const pos = particles.geometry.attributes.position.array;
+  const { vels, count } = particleData;
+  for (let i = 0; i < count; i++) {
+    pos[i * 3]     += vels[i * 3]     * dt * 0.06;
+    pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 0.06 + Math.sin(t * 0.5 + i) * dt * 0.05;
+    pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 0.06;
+  }
+  particles.geometry.attributes.position.needsUpdate = true;
+}
+
 // progress 0→1: every particle eased from start → letter target,
 // staggered so the letters "pour in" rather than snap.
 function updateFormation(progress) {
@@ -232,7 +260,30 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+let phase = 'FORMING';
+let phaseStart = 0;
+let breakEarly = false;
+
+// First interaction after the letters have formed breaks them apart early.
+['pointermove', 'wheel', 'touchstart', 'scroll'].forEach((ev) =>
+  window.addEventListener(ev, () => { breakEarly = true; }, { passive: true, once: false })
+);
+
+function setPhase(name, t) { phase = name; phaseStart = t; }
+
 function tick(dt, t) {
-  updateFormation(Math.min(t / CONFIG.formDuration, 1));
+  if (phase === 'FORMING') {
+    const p = Math.min((t - phaseStart) / CONFIG.formDuration, 1);
+    updateFormation(p);
+    if (p >= 1) { setPhase('HOLD', t); breakEarly = false; }
+  } else if (phase === 'HOLD') {
+    if (breakEarly || t - phaseStart >= CONFIG.holdDuration) setPhase('DISPERSE', t);
+  } else if (phase === 'DISPERSE') {
+    const p = Math.min((t - phaseStart) / CONFIG.disperseDuration, 1);
+    updateDisperse(p, dt);
+    if (p >= 1) setPhase('AMBIENT', t);
+  } else { // AMBIENT
+    updateDust(dt, t);
+  }
   updateCrystals(dt, t);
 }
