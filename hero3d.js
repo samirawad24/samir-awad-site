@@ -124,13 +124,22 @@ function createParticles() {
     baseColors.set([col.r, col.g, col.b], i * 3);
   }
 
-  // comet tail (first cometCount particles): lag along the curve + slight offset
+  // comet tail (first cometCount particles): lag along the curve + slight offset,
+  // plus precomputed "fully joined" size/color targets (white-hot head → color tail)
   const lags = new Float32Array(cometCount);
   const jits = new Float32Array(cometCount * 3);
+  const cometColors = new Float32Array(cometCount * 3);
+  const cometSizes = new Float32Array(cometCount);
+  const white = new THREE.Color(0xf2fbff);
   for (let i = 0; i < cometCount; i++) {
-    lags[i] = (i / cometCount) * CONFIG.cometLagMax; // even spacing = clean taper
-    const j = new THREE.Vector3().randomDirection().multiplyScalar(0.15 + (i / cometCount) * 1.1);
+    const tailT = i / cometCount; // 0 = head, 1 = tail end
+    lags[i] = tailT * CONFIG.cometLagMax; // even spacing = clean taper
+    const j = new THREE.Vector3().randomDirection().multiplyScalar(0.15 + tailT * 1.1);
     jits.set([j.x, j.y, j.z], i * 3);
+    col.setRGB(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]);
+    col.lerp(white, 1 - tailT * 0.85); // head nearly white, tail keeps its color
+    cometColors.set([col.r, col.g, col.b], i * 3);
+    cometSizes[i] = THREE.MathUtils.lerp(CONFIG.cometHeadSize, CONFIG.dustSize, tailT);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -145,7 +154,7 @@ function createParticles() {
   particles = new THREE.Points(geo, particleMat);
   particles.frustumCulled = false; // positions animate every frame
   heroGroup.add(particles);
-  particleData = { starts, targets, vels, baseColors, lags, jits, count, cometCount };
+  particleData = { starts, targets, vels, baseColors, lags, jits, cometColors, cometSizes, count, cometCount };
 }
 
 // progress 0→1: every particle eased from start → letter target,
@@ -163,22 +172,21 @@ function updateFormation(progress) {
   particles.geometry.attributes.position.needsUpdate = true;
 }
 
-// Outward burst after the hold. Dust dims; future comet particles stay bright.
+// Outward burst after the hold. EVERY particle dims identically — the comet
+// only emerges later, when dust gets swept up mid-flight. Nothing "appears".
 function updateExplode(progress, dt) {
   const pos = particles.geometry.attributes.position.array;
   const colAttr = particles.geometry.attributes.aColor.array;
-  const { vels, baseColors, count, cometCount } = particleData;
+  const { vels, baseColors, count } = particleData;
   const step = easeOutCubic(progress);
   const f = THREE.MathUtils.lerp(1, CONFIG.dustFactor, step);
   for (let i = 0; i < count; i++) {
     pos[i * 3]     += vels[i * 3]     * dt * 3 * (1 - step * 0.6);
     pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 3 * (1 - step * 0.6);
     pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 3 * (1 - step * 0.6);
-    if (i >= cometCount) {
-      colAttr[i * 3]     = baseColors[i * 3] * f;
-      colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
-      colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
-    }
+    colAttr[i * 3]     = baseColors[i * 3] * f;
+    colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
+    colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
   }
   particles.geometry.attributes.position.needsUpdate = true;
   particles.geometry.attributes.aColor.needsUpdate = true;
@@ -230,44 +238,42 @@ function buildCometCurve() {
   landedLocal = heroGroup.worldToLocal(btn.clone());
 }
 
-// Brighten + enlarge the comet subset: white-hot head tapering to brand-color tail.
-function primeComet() {
-  const colAttr = particles.geometry.attributes.aColor.array;
-  const sizeAttr = particles.geometry.attributes.aSize.array;
-  const { baseColors, cometCount } = particleData;
-  const white = new THREE.Color(0xf2fbff);
-  const col = new THREE.Color();
-  for (let i = 0; i < cometCount; i++) {
-    const tailT = i / cometCount; // 0 = head, 1 = tail end
-    col.setRGB(baseColors[i * 3], baseColors[i * 3 + 1], baseColors[i * 3 + 2]);
-    col.lerp(white, 1 - tailT * 0.85); // head nearly white, tail keeps its color
-    colAttr[i * 3] = col.r; colAttr[i * 3 + 1] = col.g; colAttr[i * 3 + 2] = col.b;
-    sizeAttr[i] = THREE.MathUtils.lerp(CONFIG.cometHeadSize, CONFIG.dustSize, tailT);
-  }
-  particles.geometry.attributes.aColor.needsUpdate = true;
-  particles.geometry.attributes.aSize.needsUpdate = true;
-}
-
 const _pt = new THREE.Vector3();
 
-// uHead 0→1 along the curve; the comet subset trails behind the head.
+// uHead 0→1 along the curve. Dust gets progressively swept into the comet:
+// each particle has a join moment (head first, tail later); before it, the
+// particle is ordinary drifting dust — after it, it eases onto the path while
+// brightening and growing. The comet visibly forms OUT of the debris.
 function updateComet(uHead) {
   const pos = particles.geometry.attributes.position.array;
-  const { lags, jits, cometCount } = particleData;
+  const colAttr = particles.geometry.attributes.aColor.array;
+  const sizeAttr = particles.geometry.attributes.aSize.array;
+  const { lags, jits, baseColors, cometColors, cometSizes, cometCount } = particleData;
   const finalBlend = THREE.MathUtils.smoothstep(uHead, 0.85, 1); // tighten onto the button
   for (let i = 0; i < cometCount; i++) {
+    const joinStart = (i / cometCount) * 0.12;           // head joins first
+    const g = THREE.MathUtils.smoothstep(uHead, joinStart, joinStart + 0.18); // 0 = dust, 1 = fully in the comet
+    if (g === 0) continue; // still ordinary dust
     const u = Math.max(uHead - lags[i] * (1 - finalBlend), 0);
     cometCurve.getPoint(u, _pt);
     const spread = 1 - finalBlend;
     const tx = _pt.x + jits[i * 3] * spread;
     const ty = _pt.y + jits[i * 3 + 1] * spread;
     const tz = _pt.z + jits[i * 3 + 2] * spread;
-    // strong pull toward the moving target keeps the streak fluid
-    pos[i * 3]     += (tx - pos[i * 3]) * 0.3;
-    pos[i * 3 + 1] += (ty - pos[i * 3 + 1]) * 0.3;
-    pos[i * 3 + 2] += (tz - pos[i * 3 + 2]) * 0.3;
+    // pull ramps with g: barely bending at first, locked-in later
+    const pull = 0.3 * g;
+    pos[i * 3]     += (tx - pos[i * 3]) * pull;
+    pos[i * 3 + 1] += (ty - pos[i * 3 + 1]) * pull;
+    pos[i * 3 + 2] += (tz - pos[i * 3 + 2]) * pull;
+    // brighten from dimmed dust → comet color, grow from dust size → comet size
+    colAttr[i * 3]     = THREE.MathUtils.lerp(baseColors[i * 3] * CONFIG.dustFactor,     cometColors[i * 3],     g);
+    colAttr[i * 3 + 1] = THREE.MathUtils.lerp(baseColors[i * 3 + 1] * CONFIG.dustFactor, cometColors[i * 3 + 1], g);
+    colAttr[i * 3 + 2] = THREE.MathUtils.lerp(baseColors[i * 3 + 2] * CONFIG.dustFactor, cometColors[i * 3 + 2], g);
+    sizeAttr[i] = THREE.MathUtils.lerp(CONFIG.dustSize, cometSizes[i], g);
   }
   particles.geometry.attributes.position.needsUpdate = true;
+  particles.geometry.attributes.aColor.needsUpdate = true;
+  particles.geometry.attributes.aSize.needsUpdate = true;
 }
 
 // After touchdown: comet particles sink into the button and fade back to dust.
@@ -339,11 +345,11 @@ function tick(dt, t) {
   } else if (phase === 'EXPLODE') {
     const p = Math.min((t - phaseStart) / CONFIG.explodeDuration, 1);
     updateExplode(p, dt);
-    if (p >= 1) { buildCometCurve(); primeComet(); setPhase('COMET', t); }
+    if (p >= 1) { buildCometCurve(); setPhase('COMET', t); }
   } else if (phase === 'COMET') {
     const p = Math.min((t - phaseStart) / CONFIG.cometDuration, 1);
+    updateDust(dt, t); // everyone drifts as dust; the comet pull overrides progressively
     updateComet(easeInOutQuad(p));
-    updateDust(dt, t, particleData.cometCount);
     if (p >= 1) {
       if (ctaBtn && !glowFired) { ctaBtn.classList.add('comet-glow'); glowFired = true; }
       landedLocal = heroGroup.worldToLocal(buttonWorldPos()); // account for current tilt
