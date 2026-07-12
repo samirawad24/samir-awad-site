@@ -1,4 +1,4 @@
-// hero3d.js — 3D immersive hero: "SA" particle formation → floating crystals.
+// hero3d.js — 3D immersive hero: "SA" particle formation → explode → comet lands on CTA.
 // Self-contained ES module. If anything here fails, the CSS orb hero remains.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -7,12 +7,13 @@ const CONFIG = {
   mobileFactor: 0.5,          // mobile gets half
   particleSize: 0.22,         // world units ≈ 2–3 px at cameraZ
   formDuration: 2.5,          // seconds to assemble "SA"
-  holdDuration: 1.5,          // seconds to hold before dispersing
-  disperseDuration: 1.8,      // seconds for break-apart / crystal grow-in
-  dustOpacity: 0.28,          // ambient dust opacity after disperse
-  crystalCount: 10,           // spec: 8–12
-  hoverScale: 1.15,
-  hoverRadius: 6,             // world-unit proximity for hover reaction
+  holdDuration: 1.5,          // seconds to hold before exploding
+  explodeDuration: 0.7,       // outward burst
+  cometDuration: 3.4,         // loop around hero + dive to the CTA button
+  settleDuration: 1.0,        // converge on button, fade to dust
+  cometCount: 400,            // particles that regroup into the comet
+  cometLagMax: 0.12,          // tail length as curve-parameter lag
+  dustFactor: 0.3,            // color dim factor for ambient dust (additive = dimmer glow)
   colorA: new THREE.Color(0x5b7cff), // electric blue
   colorB: new THREE.Color(0x38e8c6), // mint
   letterText: 'SA',
@@ -22,6 +23,7 @@ const CONFIG = {
 const canvas = document.getElementById('heroCanvas');
 const heroSection = document.getElementById('top');
 const heroBg = canvas ? canvas.parentElement : null;
+const ctaBtn = document.querySelector('.hero-ctas .btn-ghost'); // "View Examples"
 
 function bail() {
   if (canvas) canvas.remove(); // orb fallback shows automatically
@@ -70,14 +72,17 @@ function sampleLetterPoints(count) {
 let particles, particleMat, particleData;
 
 function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+function easeInOutQuad(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 
 function createParticles() {
   const count = Math.round(CONFIG.particleCount * (isMobile ? CONFIG.mobileFactor : 1));
+  const cometCount = Math.min(Math.round(CONFIG.cometCount * (isMobile ? CONFIG.mobileFactor : 1)), count);
   const targets = sampleLetterPoints(count);
   const starts = new Float32Array(count * 3);
   const vels = new Float32Array(count * 3);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
+  const baseColors = new Float32Array(count * 3);
   const col = new THREE.Color();
 
   for (let i = 0; i < count; i++) {
@@ -85,13 +90,23 @@ function createParticles() {
     const v = new THREE.Vector3().randomDirection().multiplyScalar(70 + Math.random() * 40);
     starts.set([v.x, v.y, v.z], i * 3);
     positions.set([v.x, v.y, v.z], i * 3);
-    // disperse velocity: gentle outward + random drift, used after HOLD
+    // explode velocity: outward burst + random drift
     const d = new THREE.Vector3().randomDirection().multiplyScalar(4 + Math.random() * 8);
     vels.set([d.x, d.y, d.z], i * 3);
     // blue→mint gradient across the letterforms by x position
     const gx = THREE.MathUtils.clamp((targets[i * 3] + 27) / 54, 0, 1);
     col.lerpColors(CONFIG.colorA, CONFIG.colorB, gx);
     colors.set([col.r, col.g, col.b], i * 3);
+    baseColors.set([col.r, col.g, col.b], i * 3);
+  }
+
+  // comet tail: per-particle lag along the flight curve + sideways jitter
+  const lags = new Float32Array(cometCount);
+  const jits = new Float32Array(cometCount * 3);
+  for (let i = 0; i < cometCount; i++) {
+    lags[i] = Math.pow(Math.random(), 1.6) * CONFIG.cometLagMax; // dense head, thin tail
+    const j = new THREE.Vector3().randomDirection().multiplyScalar(lags[i] * 22);
+    jits.set([j.x, j.y, j.z], i * 3);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -103,35 +118,7 @@ function createParticles() {
   });
   particles = new THREE.Points(geo, particleMat);
   heroGroup.add(particles);
-  particleData = { starts, targets, vels, count };
-}
-
-// progress 0→1: particles leave letter targets along their velocities; fade to dust.
-function updateDisperse(progress, dt) {
-  const pos = particles.geometry.attributes.position.array;
-  const { vels, count } = particleData;
-  const step = easeOutCubic(progress);
-  for (let i = 0; i < count; i++) {
-    pos[i * 3]     += vels[i * 3]     * dt * (1 - step * 0.5);
-    pos[i * 3 + 1] += vels[i * 3 + 1] * dt * (1 - step * 0.5);
-    pos[i * 3 + 2] += vels[i * 3 + 2] * dt * (1 - step * 0.5);
-  }
-  particles.geometry.attributes.position.needsUpdate = true;
-  particleMat.opacity = THREE.MathUtils.lerp(0.95, CONFIG.dustOpacity, step);
-  const grow = easeOutCubic(progress);
-  for (const c of crystals) c.userData.grow = grow;
-}
-
-// Ambient dust: slow perpetual drift.
-function updateDust(dt, t) {
-  const pos = particles.geometry.attributes.position.array;
-  const { vels, count } = particleData;
-  for (let i = 0; i < count; i++) {
-    pos[i * 3]     += vels[i * 3]     * dt * 0.06;
-    pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 0.06 + Math.sin(t * 0.5 + i) * dt * 0.05;
-    pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 0.06;
-  }
-  particles.geometry.attributes.position.needsUpdate = true;
+  particleData = { starts, targets, vels, baseColors, lags, jits, count, cometCount };
 }
 
 // progress 0→1: every particle eased from start → letter target,
@@ -149,66 +136,184 @@ function updateFormation(progress) {
   particles.geometry.attributes.position.needsUpdate = true;
 }
 
-let crystals = [];
-
-function createCrystals() {
-  const geos = [
-    new THREE.IcosahedronGeometry(1, 0),
-    new THREE.OctahedronGeometry(1, 0),
-  ];
-  for (let i = 0; i < CONFIG.crystalCount; i++) {
-    const color = i % 2 === 0 ? CONFIG.colorA : CONFIG.colorB;
-    const mat = new THREE.MeshStandardMaterial({
-      color, metalness: 0.1, roughness: 0.15,
-      transparent: true, opacity: 0.5,
-      emissive: color, emissiveIntensity: 0.35,
-    });
-    const mesh = new THREE.Mesh(geos[i % geos.length], mat);
-    // wireframe edges catch light — the "crystal" read
-    const edges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(mesh.geometry),
-      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
-    );
-    mesh.add(edges);
-
-    const basePos = new THREE.Vector3(
-      THREE.MathUtils.randFloatSpread(60),  // x: -30..30
-      THREE.MathUtils.randFloatSpread(26),  // y: -13..13
-      THREE.MathUtils.randFloat(-14, 6)     // z: behind and around text plane
-    );
-    mesh.position.copy(basePos);
-    const baseScale = THREE.MathUtils.randFloat(1.2, 2.6);
-    mesh.scale.setScalar(0); // grown in during DISPERSE
-    mesh.userData = {
-      baseScale,
-      basePos,
-      spin: new THREE.Vector3(Math.random() * 0.4 + 0.1, Math.random() * 0.5 + 0.15, Math.random() * 0.3),
-      driftPhase: Math.random() * Math.PI * 2,
-      hover: 0, // 0..1, eased toward hoverTarget
-      hoverTarget: 0,
-    };
-    heroGroup.add(mesh);
-    crystals.push(mesh);
+// Outward burst after the hold. Dust particles dim as they scatter.
+function updateExplode(progress, dt) {
+  const pos = particles.geometry.attributes.position.array;
+  const colAttr = particles.geometry.attributes.color.array;
+  const { vels, baseColors, count, cometCount } = particleData;
+  const step = easeOutCubic(progress);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3]     += vels[i * 3]     * dt * 3 * (1 - step * 0.6);
+    pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 3 * (1 - step * 0.6);
+    pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 3 * (1 - step * 0.6);
+    if (i >= cometCount) { // dust: dim toward ambient level
+      const f = THREE.MathUtils.lerp(1, CONFIG.dustFactor, step);
+      colAttr[i * 3]     = baseColors[i * 3] * f;
+      colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
+      colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
+    }
   }
+  particles.geometry.attributes.position.needsUpdate = true;
+  particles.geometry.attributes.color.needsUpdate = true;
 }
 
-function updateCrystals(dt, t) {
-  for (const c of crystals) {
-    const u = c.userData;
-    const speed = 1 + u.hover * 2.5; // hover spins faster
-    c.rotation.x += u.spin.x * speed * dt;
-    c.rotation.y += u.spin.y * speed * dt;
-    c.rotation.z += u.spin.z * speed * dt;
-    // slow individual drift path around basePos
-    c.position.x = u.basePos.x + Math.sin(t * 0.25 + u.driftPhase) * 1.6;
-    c.position.y = u.basePos.y + Math.sin(t * 0.32 + u.driftPhase * 2) * 1.2;
-    c.position.z = u.basePos.z + Math.cos(t * 0.2 + u.driftPhase) * 1.0;
-    // ease hover 0..1 and apply glow + scale (u.grow 0→1 is set during DISPERSE)
-    u.hover += (u.hoverTarget - u.hover) * Math.min(dt * 8, 1);
-    c.material.emissiveIntensity = 0.35 + u.hover * 0.65;
-    c.scale.setScalar(u.baseScale * (u.grow ?? 0) * (1 + (CONFIG.hoverScale - 1) * u.hover));
+// Ambient dust: slow perpetual drift (skips comet particles until they join).
+function updateDust(dt, t, from = 0) {
+  const pos = particles.geometry.attributes.position.array;
+  const { vels, count } = particleData;
+  for (let i = from; i < count; i++) {
+    pos[i * 3]     += vels[i * 3]     * dt * 0.06;
+    pos[i * 3 + 1] += vels[i * 3 + 1] * dt * 0.06 + Math.sin(t * 0.5 + i) * dt * 0.05;
+    pos[i * 3 + 2] += vels[i * 3 + 2] * dt * 0.06;
   }
+  particles.geometry.attributes.position.needsUpdate = true;
 }
+
+// ---- Comet flight ----
+
+let cometCurve = null;
+let landedLocal = null; // button position in heroGroup-local coords
+
+// The CTA button's center, projected onto the z=0 world plane.
+function buttonWorldPos() {
+  if (!ctaBtn) return new THREE.Vector3(0, -10, 0);
+  const r = ctaBtn.getBoundingClientRect();
+  const hr = heroSection.getBoundingClientRect();
+  const nx = ((r.left + r.width / 2) - hr.left) / hr.width * 2 - 1;
+  const ny = -((((r.top + r.height / 2) - hr.top) / hr.height) * 2 - 1);
+  const v = new THREE.Vector3(nx, ny, 0.5).unproject(camera);
+  const dir = v.sub(camera.position).normalize();
+  const dist = -camera.position.z / dir.z;
+  return camera.position.clone().add(dir.multiplyScalar(dist));
+}
+
+// One sweeping loop around the hero, then a dive onto the button.
+function buildCometCurve() {
+  const halfH = Math.tan(THREE.MathUtils.degToRad(45 / 2)) * CONFIG.cameraZ;
+  const halfW = halfH * camera.aspect;
+  const btn = buttonWorldPos();
+  cometCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 2, 0),                          // where the SA was
+    new THREE.Vector3(-halfW * 0.55, halfH * 0.45, -6),  // up-left
+    new THREE.Vector3(0, halfH * 0.7, -10),              // across the top
+    new THREE.Vector3(halfW * 0.6, halfH * 0.25, -6),    // down the right
+    new THREE.Vector3(halfW * 0.45, -halfH * 0.45, 2),   // swing low
+    new THREE.Vector3(-halfW * 0.15, -halfH * 0.1, 4),   // curl back in
+    btn,                                                 // land on View Examples
+  ], false, 'catmullrom', 0.6);
+  landedLocal = heroGroup.worldToLocal(btn.clone());
+}
+
+const _pt = new THREE.Vector3();
+
+// uHead 0→1 along the curve; comet particles trail behind the head.
+function updateComet(uHead) {
+  const pos = particles.geometry.attributes.position.array;
+  const { lags, jits, cometCount } = particleData;
+  const finalBlend = THREE.MathUtils.smoothstep(uHead, 0.85, 1); // tighten onto the button
+  for (let i = 0; i < cometCount; i++) {
+    const u = Math.max(uHead - lags[i] * (1 - finalBlend), 0);
+    cometCurve.getPoint(u, _pt);
+    const spread = 1 - finalBlend;
+    const tx = _pt.x + jits[i * 3] * spread;
+    const ty = _pt.y + jits[i * 3 + 1] * spread;
+    const tz = _pt.z + jits[i * 3 + 2] * spread;
+    // strong pull toward the moving target keeps the streak fluid
+    pos[i * 3]     += (tx - pos[i * 3]) * 0.22;
+    pos[i * 3 + 1] += (ty - pos[i * 3 + 1]) * 0.22;
+    pos[i * 3 + 2] += (tz - pos[i * 3 + 2]) * 0.22;
+  }
+  particles.geometry.attributes.position.needsUpdate = true;
+}
+
+// After touchdown: comet particles sink into the button point and dim to dust.
+function updateSettle(progress) {
+  const pos = particles.geometry.attributes.position.array;
+  const colAttr = particles.geometry.attributes.color.array;
+  const { baseColors, cometCount } = particleData;
+  const step = easeOutCubic(progress);
+  const f = THREE.MathUtils.lerp(1, CONFIG.dustFactor * 0.5, step);
+  for (let i = 0; i < cometCount; i++) {
+    pos[i * 3]     += (landedLocal.x - pos[i * 3]) * 0.12;
+    pos[i * 3 + 1] += (landedLocal.y - pos[i * 3 + 1]) * 0.12;
+    pos[i * 3 + 2] += (landedLocal.z - pos[i * 3 + 2]) * 0.12;
+    colAttr[i * 3]     = baseColors[i * 3] * f;
+    colAttr[i * 3 + 1] = baseColors[i * 3 + 1] * f;
+    colAttr[i * 3 + 2] = baseColors[i * 3 + 2] * f;
+  }
+  particles.geometry.attributes.position.needsUpdate = true;
+  particles.geometry.attributes.color.needsUpdate = true;
+}
+
+// ---- Interaction (scene tilt) ----
+
+const pointer = new THREE.Vector2(0, 0);   // NDC -1..1
+
+if (!isMobile) {
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  }, { passive: true });
+}
+
+function updateInteraction(dt) {
+  if (isMobile) {
+    // autonomous gentle sway instead of cursor tilt
+    heroGroup.rotation.y += (Math.sin(clock.elapsedTime * 0.15) * 0.06 - heroGroup.rotation.y) * dt;
+    heroGroup.rotation.x += (Math.cos(clock.elapsedTime * 0.12) * 0.04 - heroGroup.rotation.x) * dt;
+    return;
+  }
+  // whole-scene tilt toward the cursor (depth feel)
+  heroGroup.rotation.y += (pointer.x * 0.12 - heroGroup.rotation.y) * Math.min(dt * 3, 1);
+  heroGroup.rotation.x += (-pointer.y * 0.08 - heroGroup.rotation.x) * Math.min(dt * 3, 1);
+}
+
+// ---- Phases ----
+
+let phase = 'FORMING';
+let phaseStart = 0;
+let breakEarly = false;
+let glowFired = false;
+
+// First interaction after the letters have formed breaks them apart early.
+['pointermove', 'wheel', 'touchstart', 'scroll'].forEach((ev) =>
+  window.addEventListener(ev, () => { breakEarly = true; }, { passive: true })
+);
+
+function setPhase(name, t) { phase = name; phaseStart = t; }
+
+function tick(dt, t) {
+  if (phase === 'FORMING') {
+    const p = Math.min((t - phaseStart) / CONFIG.formDuration, 1);
+    updateFormation(p);
+    if (p >= 1) { setPhase('HOLD', t); breakEarly = false; }
+  } else if (phase === 'HOLD') {
+    if (breakEarly || t - phaseStart >= CONFIG.holdDuration) setPhase('EXPLODE', t);
+  } else if (phase === 'EXPLODE') {
+    const p = Math.min((t - phaseStart) / CONFIG.explodeDuration, 1);
+    updateExplode(p, dt);
+    if (p >= 1) { buildCometCurve(); setPhase('COMET', t); }
+  } else if (phase === 'COMET') {
+    const p = Math.min((t - phaseStart) / CONFIG.cometDuration, 1);
+    updateComet(easeInOutQuad(p));
+    updateDust(dt, t, particleData.cometCount);
+    if (p >= 1) {
+      if (ctaBtn && !glowFired) { ctaBtn.classList.add('comet-glow'); glowFired = true; }
+      landedLocal = heroGroup.worldToLocal(buttonWorldPos()); // account for current tilt
+      setPhase('SETTLE', t);
+    }
+  } else if (phase === 'SETTLE') {
+    const p = Math.min((t - phaseStart) / CONFIG.settleDuration, 1);
+    updateSettle(p);
+    updateDust(dt, t, particleData.cometCount);
+    if (p >= 1) setPhase('AMBIENT', t);
+  } else { // AMBIENT
+    updateDust(dt, t);
+  }
+  updateInteraction(dt);
+}
+
+// ---- Bootstrap ----
 
 let scene, camera, renderer, heroGroup, clock;
 
@@ -231,15 +336,9 @@ async function init() {
   heroGroup = new THREE.Group();
   scene.add(heroGroup);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-  const key = new THREE.DirectionalLight(0xffffff, 1.2);
-  key.position.set(5, 8, 10);
-  scene.add(key);
-
   clock = new THREE.Clock();
   heroBg.classList.add('three-active');
   createParticles();
-  createCrystals();
 
   resize();
   window.addEventListener('resize', resize);
@@ -267,71 +366,4 @@ function animate() {
   const t = clock.elapsedTime;
   tick(dt, t);
   renderer.render(scene, camera);
-}
-
-const pointer = new THREE.Vector2(0, 0);   // NDC -1..1
-let pointerActive = false;
-const raycaster = new THREE.Raycaster();
-
-if (!isMobile) {
-  window.addEventListener('pointermove', (e) => {
-    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    pointerActive = true;
-  }, { passive: true });
-} else if (heroSection) {
-  // Touch: tapping the hero pulses every crystal (glow + spin), then decays.
-  heroSection.addEventListener('touchstart', () => {
-    for (const c of crystals) c.userData.hoverTarget = 1;
-    setTimeout(() => { for (const c of crystals) c.userData.hoverTarget = 0; }, 600);
-  }, { passive: true });
-}
-
-function updateInteraction(dt) {
-  if (isMobile) {
-    // autonomous gentle sway instead of cursor tilt
-    heroGroup.rotation.y += (Math.sin(clock.elapsedTime * 0.15) * 0.06 - heroGroup.rotation.y) * dt;
-    heroGroup.rotation.x += (Math.cos(clock.elapsedTime * 0.12) * 0.04 - heroGroup.rotation.x) * dt;
-    return;
-  }
-  // whole-scene tilt toward the cursor (depth feel)
-  heroGroup.rotation.y += (pointer.x * 0.12 - heroGroup.rotation.y) * Math.min(dt * 3, 1);
-  heroGroup.rotation.x += (-pointer.y * 0.08 - heroGroup.rotation.x) * Math.min(dt * 3, 1);
-
-  if (!pointerActive || phase !== 'AMBIENT') return;
-  raycaster.setFromCamera(pointer, camera);
-  for (const c of crystals) {
-    // proximity along the ray, not exact intersection — forgiving hover
-    const dist = raycaster.ray.distanceToPoint(c.position);
-    c.userData.hoverTarget = dist < CONFIG.hoverRadius ? 1 : 0;
-  }
-}
-
-let phase = 'FORMING';
-let phaseStart = 0;
-let breakEarly = false;
-
-// First interaction after the letters have formed breaks them apart early.
-['pointermove', 'wheel', 'touchstart', 'scroll'].forEach((ev) =>
-  window.addEventListener(ev, () => { breakEarly = true; }, { passive: true, once: false })
-);
-
-function setPhase(name, t) { phase = name; phaseStart = t; }
-
-function tick(dt, t) {
-  if (phase === 'FORMING') {
-    const p = Math.min((t - phaseStart) / CONFIG.formDuration, 1);
-    updateFormation(p);
-    if (p >= 1) { setPhase('HOLD', t); breakEarly = false; }
-  } else if (phase === 'HOLD') {
-    if (breakEarly || t - phaseStart >= CONFIG.holdDuration) setPhase('DISPERSE', t);
-  } else if (phase === 'DISPERSE') {
-    const p = Math.min((t - phaseStart) / CONFIG.disperseDuration, 1);
-    updateDisperse(p, dt);
-    if (p >= 1) setPhase('AMBIENT', t);
-  } else { // AMBIENT
-    updateDust(dt, t);
-  }
-  updateCrystals(dt, t);
-  updateInteraction(dt);
 }

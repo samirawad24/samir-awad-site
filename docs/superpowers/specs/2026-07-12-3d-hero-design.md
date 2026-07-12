@@ -56,6 +56,15 @@ Replace the hero's animated CSS orbs with an interactive Three.js scene that ope
 5. With WebGL disabled: orb fallback shows, page fully usable.
 6. `prefers-reduced-motion: reduce`: static/orb hero, no formation animation.
 
+## Revision 2026-07-12 (after first build review)
+
+Samir reviewed the built version and rejected the crystals ("too corny"). Approved replacement:
+
+- **Crystals removed entirely** (meshes, hover raycast, touch pulse).
+- **After the SA holds and explodes**, ~400 of the particles regroup into a **comet** — bright head, trailing tail — that sweeps one loop around the hero and **dives onto the "View Examples" button**, converging on it and fading while the button pulses with a mint glow (3 pulses, CSS animation). Motion directs attention to the conversion action.
+- Remaining particles fade to ambient dust as before. Cursor tilt on the scene stays; crystal hover reactions are gone (nothing left to hover).
+- Comet landing must track the button's actual on-screen position (computed from its DOM rect, re-derived on resize), not hardcoded coordinates.
+
 ## Out of Scope (YAGNI)
 
 - Scroll parallax of the 3D into other sections (declined).
