@@ -121,6 +121,67 @@ function updateFormation(progress) {
   particles.geometry.attributes.position.needsUpdate = true;
 }
 
+let crystals = [];
+
+function createCrystals() {
+  const geos = [
+    new THREE.IcosahedronGeometry(1, 0),
+    new THREE.OctahedronGeometry(1, 0),
+  ];
+  for (let i = 0; i < CONFIG.crystalCount; i++) {
+    const color = i % 2 === 0 ? CONFIG.colorA : CONFIG.colorB;
+    const mat = new THREE.MeshStandardMaterial({
+      color, metalness: 0.1, roughness: 0.15,
+      transparent: true, opacity: 0.5,
+      emissive: color, emissiveIntensity: 0.35,
+    });
+    const mesh = new THREE.Mesh(geos[i % geos.length], mat);
+    // wireframe edges catch light — the "crystal" read
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
+    );
+    mesh.add(edges);
+
+    const basePos = new THREE.Vector3(
+      THREE.MathUtils.randFloatSpread(60),  // x: -30..30
+      THREE.MathUtils.randFloatSpread(26),  // y: -13..13
+      THREE.MathUtils.randFloat(-14, 6)     // z: behind and around text plane
+    );
+    mesh.position.copy(basePos);
+    const baseScale = THREE.MathUtils.randFloat(1.2, 2.6);
+    mesh.scale.setScalar(0); // grown in during DISPERSE
+    mesh.userData = {
+      baseScale,
+      basePos,
+      spin: new THREE.Vector3(Math.random() * 0.4 + 0.1, Math.random() * 0.5 + 0.15, Math.random() * 0.3),
+      driftPhase: Math.random() * Math.PI * 2,
+      hover: 0, // 0..1, eased toward hoverTarget
+      hoverTarget: 0,
+    };
+    heroGroup.add(mesh);
+    crystals.push(mesh);
+  }
+}
+
+function updateCrystals(dt, t) {
+  for (const c of crystals) {
+    const u = c.userData;
+    const speed = 1 + u.hover * 2.5; // hover spins faster
+    c.rotation.x += u.spin.x * speed * dt;
+    c.rotation.y += u.spin.y * speed * dt;
+    c.rotation.z += u.spin.z * speed * dt;
+    // slow individual drift path around basePos
+    c.position.x = u.basePos.x + Math.sin(t * 0.25 + u.driftPhase) * 1.6;
+    c.position.y = u.basePos.y + Math.sin(t * 0.32 + u.driftPhase * 2) * 1.2;
+    c.position.z = u.basePos.z + Math.cos(t * 0.2 + u.driftPhase) * 1.0;
+    // ease hover 0..1 and apply glow + scale (u.grow 0→1 is set during DISPERSE)
+    u.hover += (u.hoverTarget - u.hover) * Math.min(dt * 8, 1);
+    c.material.emissiveIntensity = 0.35 + u.hover * 0.65;
+    c.scale.setScalar(u.baseScale * (u.grow ?? 0) * (1 + (CONFIG.hoverScale - 1) * u.hover));
+  }
+}
+
 let scene, camera, renderer, heroGroup, clock;
 
 if (!canvas || !heroSection || reducedMotion || !webglOK) {
@@ -150,6 +211,7 @@ async function init() {
   clock = new THREE.Clock();
   heroBg.classList.add('three-active');
   createParticles();
+  createCrystals();
 
   resize();
   window.addEventListener('resize', resize);
@@ -172,4 +234,5 @@ function animate() {
 
 function tick(dt, t) {
   updateFormation(Math.min(t / CONFIG.formDuration, 1));
+  updateCrystals(dt, t);
 }
