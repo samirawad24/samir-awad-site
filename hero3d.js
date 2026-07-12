@@ -260,6 +260,44 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+const pointer = new THREE.Vector2(0, 0);   // NDC -1..1
+let pointerActive = false;
+const raycaster = new THREE.Raycaster();
+
+if (!isMobile) {
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    pointerActive = true;
+  }, { passive: true });
+} else if (heroSection) {
+  // Touch: tapping the hero pulses every crystal (glow + spin), then decays.
+  heroSection.addEventListener('touchstart', () => {
+    for (const c of crystals) c.userData.hoverTarget = 1;
+    setTimeout(() => { for (const c of crystals) c.userData.hoverTarget = 0; }, 600);
+  }, { passive: true });
+}
+
+function updateInteraction(dt) {
+  if (isMobile) {
+    // autonomous gentle sway instead of cursor tilt
+    heroGroup.rotation.y += (Math.sin(clock.elapsedTime * 0.15) * 0.06 - heroGroup.rotation.y) * dt;
+    heroGroup.rotation.x += (Math.cos(clock.elapsedTime * 0.12) * 0.04 - heroGroup.rotation.x) * dt;
+    return;
+  }
+  // whole-scene tilt toward the cursor (depth feel)
+  heroGroup.rotation.y += (pointer.x * 0.12 - heroGroup.rotation.y) * Math.min(dt * 3, 1);
+  heroGroup.rotation.x += (-pointer.y * 0.08 - heroGroup.rotation.x) * Math.min(dt * 3, 1);
+
+  if (!pointerActive || phase !== 'AMBIENT') return;
+  raycaster.setFromCamera(pointer, camera);
+  for (const c of crystals) {
+    // proximity along the ray, not exact intersection — forgiving hover
+    const dist = raycaster.ray.distanceToPoint(c.position);
+    c.userData.hoverTarget = dist < CONFIG.hoverRadius ? 1 : 0;
+  }
+}
+
 let phase = 'FORMING';
 let phaseStart = 0;
 let breakEarly = false;
@@ -286,4 +324,5 @@ function tick(dt, t) {
     updateDust(dt, t);
   }
   updateCrystals(dt, t);
+  updateInteraction(dt);
 }
