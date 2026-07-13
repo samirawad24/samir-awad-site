@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="anime-enabled">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,6 +13,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* anime.js overrides: hand hero title + buttons to anime.js */
+    .anime-enabled .hero-title .line { animation: none; transform: none; }
+    .anime-enabled .anime-word { display: inline-block; will-change: transform, opacity; }
+    /* inline-block spans break background-clip:text on the parent em — re-apply per word */
+    .anime-enabled .grad .anime-word {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .anime-enabled .btn { transition-property: background, border-color, box-shadow, color; }
+  </style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -22,6 +35,49 @@
     "address": { "@type": "PostalAddress", "addressLocality": "Orlando", "addressRegion": "FL" },
     "email": "mailto:samirawad24@gmail.com",
     "knowsAbout": ["Web Design", "Web Development", "SEO", "Conversion Strategy"]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is SEO, in plain English?",
+        "acceptedAnswer": { "@type": "Answer", "text": "SEO (search engine optimization) is making your website easy for Google to understand and easy to trust, so you show up when someone nearby searches for what you do. It comes down to structure (pages Google can read), relevance (the words your customers type), and credibility (reviews, consistent business info, and other sites pointing to yours)." }
+      },
+      {
+        "@type": "Question",
+        "name": "What's the difference between SEO and paid ads?",
+        "acceptedAnswer": { "@type": "Answer", "text": "SEO earns you a spot in the free search results. It takes time but compounds, and ranked visitors don't cost per click. Paid ads put you at the top today and stop the moment you stop paying. Most local businesses do best with both: ads for speed now, SEO building the long-term asset underneath." }
+      },
+      {
+        "@type": "Question",
+        "name": "How do Meta ads compare to traditional advertising?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Traditional advertising (flyers, radio, billboards) broadcasts to a crowd and is hard to measure. Meta ads on Facebook and Instagram let you choose who sees your ad by location, interests, and behavior, and show you what each click or lead cost. You can start with a few dollars a day, test, and scale what proves itself." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is a Google Business Profile and why does it matter?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It's the free listing on Google Maps and beside search results with your hours, photos, reviews, and phone number. For local businesses it's often the first thing customers see, and an optimized profile is how you appear in the top-three map pack for searches like 'car wash near me.'" }
+      },
+      {
+        "@type": "Question",
+        "name": "How long until I see results?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It depends on the channel. A new website and optimized Google Business Profile can show effects within days or weeks. Paid ads bring traffic on day one but need 2–4 weeks of tuning. SEO takes 3–6 months for meaningful movement. Anyone promising #1 on Google in a week is not being straight with you." }
+      },
+      {
+        "@type": "Question",
+        "name": "I already get customers through word of mouth. Why do I need to be online?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Keep the word of mouth. But after someone recommends you, they Google you before calling. If they find nothing or an outdated page next to a competitor with 200 reviews, some referrals leak away. A strong online presence multiplies word of mouth." }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need a brand-new website, or can mine be improved?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Sometimes an existing site needs the right fixes: speed, structure, better words, SEO basics. If it isn't mobile-friendly or doesn't show up on Google, rebuilding beats patching on speed and cost. I'll review what you have and tell you which one you need." }
+      }
+    ]
   }
   </script>
 </head>
@@ -39,6 +95,7 @@
         <li><a href="#services">Services</a></li>
         <li><a href="#formats">Formats</a></li>
         <li><a href="#process">Process</a></li>
+        <li><a href="#faq">FAQ</a></li>
         <li><a href="#contact" class="nav-cta">Book a Call</a></li>
       </ul>
     </nav>
@@ -49,21 +106,18 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="top">
       <div class="hero-bg" aria-hidden="true">
-        <div class="orb orb-1" data-depth="0.04"></div>
-        <div class="orb orb-2" data-depth="0.07"></div>
-        <div class="orb orb-3" data-depth="0.05"></div>
-        <div class="grid-overlay"></div>
+        <canvas class="hero-stars" id="heroStars"></canvas>
       </div>
       <div class="container hero-inner has-loop">
         <div class="hero-copy">
-          <p class="hero-kicker reveal">Web Designer &amp; Strategist — Orlando, FL</p>
+          <p class="hero-kicker reveal">Web Designer &amp; Strategist — Serving Businesses Across the U.S. · English &amp; Español</p>
           <h1 class="hero-title">
             <span class="line-mask"><span class="line">I build websites that help</span></span>
             <span class="line-mask"><span class="line">businesses <em class="grad">grow online.</em></span></span>
           </h1>
           <p class="hero-sub reveal delay-2">
             More visibility on Google. A brand that looks the way your business deserves.
-            Pages built to turn visitors into calls, bookings, and customers.
+            Pages that turn visitors into calls and bookings.
           </p>
           <div class="hero-ctas reveal delay-3">
             <a href="#contact" class="btn btn-primary magnetic">Book a Free Strategy Call
@@ -131,20 +185,20 @@
           </div>
           <div class="about-copy">
             <p class="section-kicker reveal">About</p>
-            <h2 class="section-title reveal">Raised inside real businesses.<br>Focused on what actually works.</h2>
+            <h2 class="section-title reveal">Raised inside real businesses.<br>Focused on what works.</h2>
             <p class="reveal">
-              I'm Samir Awad, 22, based in Orlando. I grew up around my family's businesses —
-              two car washes, a restaurant, and a rental car company — working hands-on with
+              I'm Samir Awad, 22, based in Orlando. I grew up around my family's businesses:
+              two car washes, a restaurant, and a rental car company. I worked hands-on with
               operations, customers, and the numbers behind them.
             </p>
             <p class="reveal">
-              That background changed how I build websites. I don't design pages to win awards.
-              I design them to answer the questions a real customer asks, show up when people
-              search, and make it easy to call, book, or buy.
+              That background changed how I build websites. I design pages to answer the
+              questions a real customer asks, show up when people search, and make it
+              easy to call, book, or buy.
             </p>
             <div class="mission reveal">
-              <p>"My mission is simple: help business owners grow online and actually understand
-              their numbers — traffic, rankings, and what turns a visitor into a customer."</p>
+              <p>"My mission: help business owners grow online and understand their
+              numbers. Traffic, rankings, and what turns a visitor into a customer."</p>
             </div>
           </div>
           <div class="about-stats">
@@ -169,14 +223,14 @@
     <section class="section services" id="services">
       <div class="container">
         <p class="section-kicker reveal">Services</p>
-        <h2 class="section-title reveal">Everything your business needs to be found — and chosen.</h2>
+        <h2 class="section-title reveal">Everything your business needs to get found and chosen.</h2>
         <div class="services-grid">
           <article class="service-card reveal">
             <div class="service-icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
             <h3>Google Business Profile</h3>
-            <p>Get on the map. I set up and optimize your Google Business Profile so you show up in local searches and on Maps — with reviews that build trust.</p>
+            <p>Get on the map. I set up and optimize your Google Business Profile so you show up in local searches and on Maps, with reviews that build trust.</p>
           </article>
           <article class="service-card reveal">
             <div class="service-icon" aria-hidden="true">
@@ -190,7 +244,7 @@
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
             </div>
             <h3>Online Stores &amp; Marketplaces</h3>
-            <p>Sell online — your own store or a marketplace. Product pages, payments, and a checkout that makes buying easy from any phone.</p>
+            <p>Sell online through your own store or a marketplace. Product pages, payments, and a checkout that makes buying easy from any phone.</p>
           </article>
           <article class="service-card reveal">
             <div class="service-icon" aria-hidden="true">
@@ -211,7 +265,7 @@
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.51 4.04 3 5.5l7 7Z"/></svg>
             </div>
             <h3>Social Media Growth</h3>
-            <p>A social presence that looks professional and stays active — profiles set up right, a posting rhythm, and content people actually engage with.</p>
+            <p>A social presence that looks professional and stays active: profiles set up right, a posting rhythm, and content people engage with.</p>
           </article>
         </div>
       </div>
@@ -222,7 +276,7 @@
       <div class="container">
         <p class="section-kicker reveal">Examples &amp; Formats</p>
         <h2 class="section-title reveal">Browse directions for your website.</h2>
-        <p class="section-sub reveal">A library of formats I build. Find the one that fits your business — every project is customized from there.</p>
+        <p class="section-sub reveal">A library of formats I build. Find the one that fits your business, and I customize from there.</p>
 
         <div class="filter-row reveal" role="tablist" aria-label="Filter formats">
           <button class="filter-btn active" data-filter="all">All</button>
@@ -241,7 +295,7 @@
             </div>
             <div class="format-info">
               <h3>Local Service Business</h3>
-              <p>Built for plumbers, cleaners, landscapers — anyone who needs local calls. Big phone number, service areas, reviews up front.</p>
+              <p>Built for plumbers, cleaners, and landscapers: anyone who needs local calls. Big phone number, service areas, reviews up front.</p>
               <a href="formats/local-service.html" target="_blank" rel="noopener" class="format-link">View Format
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </a>
@@ -254,7 +308,7 @@
             </div>
             <div class="format-info">
               <h3>Restaurant</h3>
-              <p>Menu, photos, hours, and location — the four things every hungry visitor wants — with online ordering or reservations wired in.</p>
+              <p>Menu, photos, hours, and location: the four things a hungry visitor wants, with online ordering or reservations wired in.</p>
               <a href="formats/restaurant.html" target="_blank" rel="noopener" class="format-link">View Format
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </a>
@@ -293,7 +347,7 @@
             </div>
             <div class="format-info">
               <h3>Lead Generation Landing Page</h3>
-              <p>One page, one goal. Built for ad campaigns and promotions where every visitor should become a lead.</p>
+              <p>One page, one goal. Built for ad campaigns and promotions where each visitor should become a lead.</p>
               <a href="formats/lead-gen.html" target="_blank" rel="noopener" class="format-link">View Format
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </a>
@@ -321,7 +375,7 @@
     <section class="section process" id="process">
       <div class="container">
         <p class="section-kicker reveal">Process</p>
-        <h2 class="section-title reveal">From first call to launch — in five clear steps.</h2>
+        <h2 class="section-title reveal">From first call to launch in five clear steps.</h2>
         <ol class="process-track">
           <li class="process-step reveal">
             <span class="step-num">01</span>
@@ -336,17 +390,17 @@
           <li class="process-step reveal">
             <span class="step-num">03</span>
             <h3>Build</h3>
-            <p>Fast, mobile-first development with SEO structured in from day one — not bolted on later.</p>
+            <p>Fast, mobile-first development with SEO structured in from day one.</p>
           </li>
           <li class="process-step reveal">
             <span class="step-num">04</span>
             <h3>Refine</h3>
-            <p>Real-device testing, speed tuning, and copy polish so every detail earns trust.</p>
+            <p>Real-device testing, speed tuning, and copy polish so each detail earns trust.</p>
           </li>
           <li class="process-step reveal">
             <span class="step-num">05</span>
             <h3>Launch</h3>
-            <p>Your site goes live with Google indexing set up, and you know exactly how to track what happens next.</p>
+            <p>Your site goes live with Google indexing set up, and you know how to track what happens next.</p>
           </li>
         </ol>
       </div>
@@ -357,7 +411,7 @@
       <div class="container">
         <p class="section-kicker reveal">Try It</p>
         <h2 class="section-title reveal">Find your direction in 10 seconds.</h2>
-        <p class="section-sub reveal">Pick your business type and main goal — I'll show you where I'd start.</p>
+        <p class="section-sub reveal">Pick your business type and main goal, and I'll show you where I'd start.</p>
 
         <div class="selector reveal">
           <div class="selector-controls">
@@ -382,13 +436,13 @@
           <div class="selector-result" id="selectorResult" aria-live="polite">
             <span class="result-tag" id="resultTag">Recommended starting point</span>
             <h3 id="resultTitle">Local Service Site + Local SEO</h3>
-            <p id="resultBody">A fast one-page site with your services, service areas, and reviews — structured so Google understands exactly what you do and where you do it.</p>
+            <p id="resultBody">A fast one-page site with your services, service areas, and reviews, structured so Google understands what you do and where you do it.</p>
             <ul class="result-list" id="resultList">
               <li>Google Business Profile alignment</li>
               <li>Location + service keywords built into the structure</li>
               <li>Click-to-call everywhere it matters</li>
             </ul>
-            <a href="#contact" class="btn btn-primary btn-sm">Start with this direction</a>
+            <a href="#contact" class="btn btn-primary btn-sm" id="resultCta">Start with this direction</a>
           </div>
         </div>
       </div>
@@ -407,7 +461,7 @@
           </figure>
           <figure class="proof-card reveal">
             <svg class="quote-mark" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 8c-3 1-5 3.5-5 7 0 2.2 1.5 3.5 3.2 3.5 1.6 0 2.8-1.2 2.8-2.8 0-1.5-1-2.6-2.4-2.8.3-1.6 1.4-2.9 3-3.6L10 8zm9 0c-3 1-5 3.5-5 7 0 2.2 1.5 3.5 3.2 3.5 1.6 0 2.8-1.2 2.8-2.8 0-1.5-1-2.6-2.4-2.8.3-1.6 1.4-2.9 3-3.6L19 8z"/></svg>
-            <blockquote>A restaurant finally had its menu, hours, and photos where customers could actually find them — and it showed.</blockquote>
+            <blockquote>A restaurant finally had its menu, hours, and photos where customers could find them, and it showed.</blockquote>
             <figcaption>Restaurant — Central Florida</figcaption>
           </figure>
           <figure class="proof-card reveal">
@@ -416,7 +470,66 @@
             <figcaption>Automotive Business — Orlando, FL</figcaption>
           </figure>
         </div>
-        <p class="proof-note reveal">Client results and testimonials are added as projects launch — no inflated numbers, ever.</p>
+        <p class="proof-note reveal">I add client results and testimonials as projects launch. No inflated numbers.</p>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <div class="container">
+        <p class="section-kicker reveal">FAQ</p>
+        <h2 class="section-title reveal">Straight answers to the questions owners ask.</h2>
+        <div class="faq-list">
+          <details class="faq-item reveal">
+            <summary>What is SEO, in plain English?</summary>
+            <div class="faq-body">
+              <p>SEO (search engine optimization) is making your website easy for Google to understand and easy to trust. When someone nearby searches "plumber near me" or "best tacos in Orlando," Google decides in a split second which businesses to show. SEO is how you earn one of those spots.</p>
+              <p>In practice it comes down to three things: <strong>structure</strong> (pages built so Google can read what you do and where), <strong>relevance</strong> (the words your customers type), and <strong>credibility</strong> (reviews, consistent business info, and other sites pointing to yours). No tricks. You make it obvious to Google that you're the right answer.</p>
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>What's the difference between SEO and paid ads?</summary>
+            <div class="faq-body">
+              <p>SEO earns you a spot in the free search results. It takes time to build, but once you rank, those visitors don't cost you anything per click, and the results compound month after month.</p>
+              <p>Paid ads (Google or Meta) put you at the top today. The moment you stop paying, you disappear. The healthiest setup for most local businesses is both: ads for speed now, SEO building the long-term asset underneath.</p>
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>How do Meta ads compare to traditional advertising?</summary>
+            <div class="faq-body">
+              <p>Traditional advertising (flyers, radio, billboards) broadcasts to a crowd and hopes the right people notice. You rarely know what it brought in.</p>
+              <p>Meta ads (Facebook and Instagram) flip that. You choose who sees your ad: people within 10 miles, homeowners, car owners, foodies. You see what each click, message, or lead cost you. Start with a few dollars a day, test what works, and scale the ads that prove themselves. It's advertising with a receipt.</p>
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>What is a Google Business Profile and why does it matter?</summary>
+            <div class="faq-body">
+              <p>It's the free listing that shows up on Google Maps and in the panel beside search results: your hours, photos, reviews, directions, and phone number. For a local business, it's often the first thing a customer sees, before they reach your website.</p>
+              <p>An optimized profile is also how you appear in the "map pack," the top three local results Google shows for searches like "car wash near me." If your profile is empty, outdated, or unclaimed, you're invisible in the moment people are ready to buy.</p>
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>How long until I see results?</summary>
+            <div class="faq-body">
+              <p>It depends on the channel. A new website and an optimized Google Business Profile can show effects within days or weeks. Paid ads bring traffic on day one, though they need 2–4 weeks of tuning to get efficient. SEO is the slow one: meaningful movement takes 3–6 months, because Google rewards consistency over time.</p>
+              <p>Anyone who promises you #1 on Google in a week is not being straight with you. I promise a clear plan, honest tracking, and that you'll know what's working.</p>
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>I already get customers through word of mouth. Why do I need to be online?</summary>
+            <div class="faq-body">
+              <p>Word of mouth is the best marketing there is. Keep it. But after someone recommends you, the person Googles you before they call. If they find nothing, an outdated page, or a competitor with 200 reviews next to your empty listing, some of those referrals leak away.</p>
+              <p>A strong online presence multiplies word of mouth. Each recommendation lands on proof that you're as good as your customers say.</p>
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>Do I need a brand-new website, or can mine be improved?</summary>
+            <div class="faq-body">
+              <p>Sometimes an existing site needs the right fixes: faster loading, clearer structure, better words, SEO basics done right. If the foundation is solid, there's no reason to start over.</p>
+              <p>But if the site isn't mobile-friendly, doesn't show up on Google, or sits on a platform too rigid to fix, rebuilding beats patching on both speed and cost. I'll review what you have and tell you which one you need, even if the answer is "keep your site, it needs three fixes."</p>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -428,8 +541,8 @@
             <p class="section-kicker reveal">Contact</p>
             <h2 class="section-title reveal">Let's build something that grows your business.</h2>
             <p class="reveal">
-              Tell me about your business and what you want more of — calls, bookings, orders,
-              or just a presence you're proud of. I'll reply with honest next steps, whether
+              Tell me about your business and what you want more of: calls, bookings, orders,
+              or a presence you're proud of. I'll reply with honest next steps, whether
               or not we end up working together.
             </p>
             <div class="contact-meta reveal">
@@ -484,5 +597,7 @@
 
   <script src="script.js"></script>
   <script src="heroloop.js" defer></script>
+  <script src="herostars.js" defer></script>
+  <script type="module" src="anime-demo.js"></script>
 </body>
 </html>

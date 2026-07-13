@@ -32,7 +32,7 @@
     }
   });
 
-  var sections = ["about", "services", "formats", "process", "contact"];
+  var sections = ["about", "services", "formats", "process", "faq", "contact"];
   var linkMap = {};
   sections.forEach(function (id) {
     var link = navLinks.querySelector('a[href="#' + id + '"]');
@@ -169,24 +169,24 @@
 
   var recommendations = {
     service:  {
-      found:   { title: "Local Service Site + Local SEO", body: "A fast site with your services, service areas, and reviews — structured so Google understands exactly what you do and where you do it.", items: ["Google Business Profile alignment", "Location + service keywords built into the structure", "Click-to-call everywhere it matters"] },
-      convert: { title: "Local Service Site + Conversion Focus", body: "Every section pushes toward one action: contacting you. Trust signals up top, friction stripped out of the request flow.", items: ["Above-the-fold call and quote buttons", "Reviews and guarantees placed where doubts happen", "Simple quote form people actually finish"] },
+      found:   { title: "Local Service Site + Local SEO", body: "A fast site with your services, service areas, and reviews, structured so Google understands what you do and where you do it.", items: ["Google Business Profile alignment", "Location + service keywords built into the structure", "Click-to-call everywhere it matters"] },
+      convert: { title: "Local Service Site + Conversion Focus", body: "Each section pushes toward one action: contacting you. Trust signals up top, friction stripped out of the request flow.", items: ["Above-the-fold call and quote buttons", "Reviews and guarantees placed where doubts happen", "A simple quote form people finish"] },
       brand:   { title: "Local Service Brand Refresh", body: "A clean, modern presence that makes your business look as professional as the work you already do.", items: ["Modern design matched to your brand colors", "Real photos over stock imagery", "Consistent look from Google listing to website"] }
     },
     food: {
-      found:   { title: "Restaurant Site + Local Search Setup", body: "When someone nearby searches for what you serve, you show up — with menu, hours, and photos ready.", items: ["Menu structured for Google, not just PDFs", "Hours, location, and dishes marked up for search", "Photos that make the decision for them"] },
+      found:   { title: "Restaurant Site + Local Search Setup", body: "When someone nearby searches for what you serve, you show up with menu, hours, and photos ready.", items: ["Menu structured for Google, not PDFs", "Hours, location, and dishes marked up for search", "Photos that make the decision for them"] },
       convert: { title: "Restaurant Site + Orders & Reservations", body: "Turn hungry visitors into seated tables and orders with a path that takes seconds, not minutes.", items: ["One-tap ordering or reservation flow", "Menu highlights above the fold", "Directions and hours always one tap away"] },
-      brand:   { title: "Restaurant Brand Experience", body: "A site that feels like your dining room — warm, personal, and unmistakably yours.", items: ["Design built around your food photography", "Story and atmosphere woven into the page", "Consistent brand from menu to social links"] }
+      brand:   { title: "Restaurant Brand Experience", body: "A site that feels like your dining room: warm, personal, yours.", items: ["Design built around your food photography", "Story and atmosphere woven into the page", "Consistent brand from menu to social links"] }
     },
     auto: {
-      found:   { title: "Automotive Site + Local SEO", body: "Car washes, detailing, rentals — customers search locally. This format puts you in those results.", items: ["Service + area pages that rank", "Pricing tiers Google can read", "Review strategy tied to your listing"] },
+      found:   { title: "Automotive Site + Local SEO", body: "Car washes, detailing, rentals: customers search locally. This format puts you in those results.", items: ["Service + area pages that rank", "Pricing tiers Google can read", "Review strategy tied to your listing"] },
       convert: { title: "Automotive Site + Booking Focus", body: "From visit to booked appointment in as few taps as possible, with pricing that sells the upgrade.", items: ["Clear pricing tiers with a featured option", "Booking or contact flow above the fold", "Before/after visuals that prove the result"] },
-      brand:   { title: "Automotive Brand Upgrade", body: "A sharp, modern site that matches the quality of your actual work — because customers judge both.", items: ["Bold visual design with real work photos", "Clean pricing and service presentation", "Mobile-first, since that's where customers are"] }
+      brand:   { title: "Automotive Brand Upgrade", body: "A sharp, modern site that matches the quality of your work, because customers judge both.", items: ["Bold visual design with real work photos", "Clean pricing and service presentation", "Mobile-first, since that's where customers are"] }
     },
     personal: {
       found:   { title: "Personal Brand Site + Search Presence", body: "When someone Googles your name, you control what they find: one polished page that says it all.", items: ["Name-based SEO and schema markup", "Bio, work, and contact in one scroll", "Social profiles connected and consistent"] },
       convert: { title: "Personal Brand Site + Lead Capture", body: "Turn profile visits into booked calls and inquiries with a page built around one clear ask.", items: ["A single, obvious call to action", "Proof and credibility placed before the ask", "Contact flow that takes under a minute"] },
-      brand:   { title: "Personal Brand Statement Piece", body: "A site memorable enough that people mention it — which is exactly the point.", items: ["Distinct design that fits your personality", "Professional photography direction", "A page that works as your digital business card"] }
+      brand:   { title: "Personal Brand Statement Piece", body: "A site memorable enough that people mention it. That's the point.", items: ["Distinct design that fits your personality", "Professional photography direction", "A page that works as your digital business card"] }
     }
   };
 
@@ -228,6 +228,45 @@
 
   wirePills(bizPills, "data-biz", function (v) { currentBiz = v; });
   wirePills(goalPills, "data-goal", function (v) { currentGoal = v; });
+
+  /* "Start with this direction" → prefill the contact form */
+
+  var bizToFormType = {
+    service: "Local service business",
+    food: "Restaurant / food",
+    auto: "Automotive",
+    personal: "Personal brand"
+  };
+  var goalToText = {
+    found: "get found on Google",
+    convert: "more calls and bookings",
+    brand: "a more professional look"
+  };
+
+  var resultCta = document.getElementById("resultCta");
+  if (resultCta) {
+    resultCta.addEventListener("click", function () {
+      var rec = recommendations[currentBiz][currentGoal];
+      var typeSelect = document.getElementById("fType");
+      var goalField = document.getElementById("fGoal");
+      if (typeSelect) typeSelect.value = bizToFormType[currentBiz];
+      if (goalField) {
+        goalField.value = 'I\'m interested in the "' + rec.title + '" direction. Main goal: ' + goalToText[currentGoal] + ".";
+      }
+    });
+  }
+
+  /* ---------- FAQ accordion: opening one closes the others ---------- */
+
+  var faqItems = document.querySelectorAll(".faq-item");
+  faqItems.forEach(function (item) {
+    item.addEventListener("toggle", function () {
+      if (!item.open) return;
+      faqItems.forEach(function (other) {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
 
   /* ---------- Contact form (mailto handoff; swap for Formspree/Netlify later) ---------- */
 
